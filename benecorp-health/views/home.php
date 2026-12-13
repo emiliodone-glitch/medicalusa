@@ -65,7 +65,7 @@ list( $adv_name, $adv_role ) = bc_advisor();
 	<div class="marquee__track">
 		<?php for ( $r = 0; $r < 2; $r++ ) : ?>
 			<?php foreach ( bc_t( 'marquee' ) as $item ) : ?>
-				<span class="marquee__item"><?php echo bc_tower( 'marquee__dot' ); // phpcs:ignore ?><?php echo esc_html( $item ); ?></span>
+				<span class="marquee__item"><img class="marquee__dot" src="<?php echo esc_url( bc_asset( 'brand/tower-white.png' ) ); ?>" width="16" height="24" alt=""><?php echo esc_html( $item ); ?></span>
 			<?php endforeach; ?>
 		<?php endfor; ?>
 	</div>

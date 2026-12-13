@@ -267,8 +267,7 @@ a.topbar__item:hover { color: #fff; }
 .marquee { overflow: hidden; background: var(--blue); color: #fff; padding: 16px 0; }
 .marquee__track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
 .marquee__item { display: inline-flex; align-items: center; gap: 14px; padding: 0 22px; font-weight: 700; font-size: 1rem; letter-spacing: .01em; white-space: nowrap; }
-.marquee__dot { width: 12px; height: 20px; color: rgba(255, 255, 255, .45); }
-.marquee__dot .tower-plus { fill: var(--teal-300); }
+.marquee__dot { width: auto; height: 24px; opacity: .8; flex: none; }
 .marquee:hover .marquee__track { animation-play-state: paused; }
 
 /* --- Tabs & service cards ---------------------------------------------------- */
