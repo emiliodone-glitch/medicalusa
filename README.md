@@ -13,6 +13,18 @@ Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el h
 
 ![Vista previa](benecorp-health/screenshot.jpg)
 
+## Versión de prueba en Railway
+
+El repositorio trae un `Dockerfile` que monta WordPress con el tema ya activado y una base de datos SQLite (no hace falta MySQL). Al arrancar se instala y configura solo, y el sitio queda marcado para que Google no lo indexe.
+
+1. En railway.com: **New Project → Deploy from GitHub repo** → `emiliodone-glitch/medicalusa`.
+2. En el servicio, **Settings → Source → Branch**: `claude/hopeful-dijkstra-p5i04d`.
+3. **Variables**: `ADMIN_USER`, `ADMIN_PASSWORD`, `ADMIN_EMAIL`.
+4. **Settings → Networking → Generate Domain** (puerto 80 si lo pide).
+5. Recomendado: clic derecho sobre el servicio → **Attach volume**, ruta `/var/www/html/wp-content/database`, para que las citas no se borren al volver a desplegar.
+
+Las citas se ven en `/wp-admin` → Appointments. Railway no envía correos sin un servicio SMTP, así que en la prueba los avisos por correo no llegan.
+
 ## Qué incluye
 
 | Página | Inglés | Español |

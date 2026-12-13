@@ -1,0 +1,39 @@
+#!/bin/bash
+# Arranque: (la imagen oficial ya copió WordPress y creó wp-config.php)
+# configura el puerto de Railway, instala WordPress la primera vez y lanza Apache.
+set -e
+PORT="${PORT:-80}"
+sed -ri "s/^Listen [0-9]+$/Listen ${PORT}/" /etc/apache2/ports.conf
+sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+
+cd /var/www/html
+mkdir -p wp-content/database
+chown -R www-data:www-data wp-content
+
+if [ -n "$SITE_URL" ]; then URL="$SITE_URL"
+elif [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then URL="https://${RAILWAY_PUBLIC_DOMAIN}"
+else URL="http://localhost:${PORT}"; fi
+
+WP="wp --allow-root --path=/var/www/html"
+
+if ! $WP core is-installed 2>/dev/null; then
+  PASS="${ADMIN_PASSWORD:-$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 16)}"
+  $WP core install --url="$URL" --title="Benecorp Inc." \
+    --admin_user="${ADMIN_USER:-benecorp}" --admin_password="$PASS" \
+    --admin_email="${ADMIN_EMAIL:-admin@example.com}" --skip-email
+  [ -z "$ADMIN_PASSWORD" ] && echo ">>> Contraseña de administrador generada: $PASS"
+  $WP option update timezone_string "America/New_York"
+  $WP option update blogdescription "Health & Insurance"
+  $WP post delete 1 --force >/dev/null 2>&1 || true
+fi
+
+$WP option update home "$URL" >/dev/null
+$WP option update siteurl "$URL" >/dev/null
+$WP option update blog_public 0 >/dev/null
+$WP theme activate benecorp-health >/dev/null 2>&1
+$WP rewrite structure '/%postname%/' >/dev/null
+$WP rewrite flush >/dev/null
+chown -R www-data:www-data wp-content
+
+echo ">>> Benecorp listo en $URL  (admin: $URL/wp-admin)"
+exec apache2-foreground
