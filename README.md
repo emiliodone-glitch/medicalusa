@@ -72,7 +72,7 @@ Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el h
    - teléfono y WhatsApp
    - correo (aquí llegan las solicitudes)
    - dirección y horario
-   - enlace de citas (Calendly, Cal.com o similar; si queda vacío, los botones llevan al formulario)
+   - enlace de citas externo (opcional; si queda vacío se usa la agenda de citas incorporada)
    - redes sociales
    - nombre y cargo del asesor
 7. En **Ajustes → Generales**, pon la zona horaria **America/New_York** (la agenda usa esa hora).
