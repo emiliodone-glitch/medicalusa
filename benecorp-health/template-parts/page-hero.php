@@ -33,7 +33,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php endif; ?>
 		<?php if ( ! empty( $args['cta'] ) ) : ?>
 			<div class="page-hero__actions">
-				<a class="btn btn--primary" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php bc_e( 'cta_book' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+				<a class="btn btn--primary" href="<?php echo esc_url( bc_booking_url( $args['service'] ?? '' ) ); ?>"><?php bc_e( 'cta_book' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 				<a class="btn btn--outline-light" href="<?php echo esc_url( bc_tel() ); ?>"><?php echo bc_icon( 'phone' ); // phpcs:ignore ?> <?php echo esc_html( bc_opt( 'phone' ) ); ?></a>
 			</div>
 		<?php endif; ?>

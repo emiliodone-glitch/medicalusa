@@ -29,7 +29,7 @@ add_action(
 			'address'         => array( 'Office address', 'text', 'sanitize_text_field' ),
 			'hours_en'        => array( 'Office hours (English)', 'text', 'sanitize_text_field' ),
 			'hours_es'        => array( 'Office hours (Spanish)', 'text', 'sanitize_text_field' ),
-			'booking_url'     => array( 'Online booking link (Calendly, Cal.com…). Empty = contact form', 'url', 'esc_url_raw' ),
+			'booking_url'     => array( 'External booking link (optional). Leave empty to use the built-in online booking', 'url', 'esc_url_raw' ),
 			'facebook'        => array( 'Facebook URL', 'url', 'esc_url_raw' ),
 			'instagram'       => array( 'Instagram URL', 'url', 'esc_url_raw' ),
 			'linkedin'        => array( 'LinkedIn URL', 'url', 'esc_url_raw' ),
@@ -55,6 +55,27 @@ add_action(
 					'type'    => $f[1],
 				)
 			);
+		}
+
+		$c->add_section(
+			'bc_notice',
+			array(
+				'title'       => 'Benecorp: announcement bar',
+				'priority'    => 32,
+				'description' => 'Bar at the top of every page with a live countdown (e.g. Open Enrollment). It hides itself after the end date.',
+			)
+		);
+		$notice = array(
+			'notice_en'      => array( 'Message (English)', 'text', 'sanitize_text_field' ),
+			'notice_es'      => array( 'Message (Spanish)', 'text', 'sanitize_text_field' ),
+			'notice_end'     => array( 'End date (YYYY-MM-DD)', 'text', 'sanitize_text_field' ),
+			'notice_service' => array( 'Service slug the button books (e.g. health-insurance, medicare)', 'text', 'sanitize_key' ),
+		);
+		$c->add_setting( 'bc_notice_on', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean' ) );
+		$c->add_control( 'bc_notice_on', array( 'label' => 'Show the announcement bar', 'section' => 'bc_notice', 'type' => 'checkbox' ) );
+		foreach ( $notice as $key => $f ) {
+			$c->add_setting( 'bc_' . $key, array( 'default' => bc_opt( $key ), 'sanitize_callback' => $f[2] ) );
+			$c->add_control( 'bc_' . $key, array( 'label' => $f[0], 'section' => 'bc_notice', 'type' => $f[1] ) );
 		}
 
 		$c->add_setting(

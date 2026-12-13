@@ -17,6 +17,7 @@ get_template_part(
 		'title'  => $svc['name'],
 		'lead'   => $svc['short'],
 		'cta'    => true,
+		'service' => $svc['slug'],
 		'crumbs' => array(
 			array( bc_t( 'services_page_title' ), bc_url( 'services' ) ),
 			array( $svc['name'] ),
@@ -35,6 +36,12 @@ get_template_part(
 					<p><?php echo esc_html( $para ); ?></p>
 				<?php endforeach; ?>
 			</header>
+
+			<?php if ( 'health-insurance' === $svc['slug'] ) : ?>
+				<div class="svc-block"><?php get_template_part( 'template-parts/tool-subsidy' ); ?></div>
+			<?php elseif ( 'medicare' === $svc['slug'] ) : ?>
+				<div class="svc-block"><?php get_template_part( 'template-parts/tool-medicare' ); ?></div>
+			<?php endif; ?>
 
 			<section class="svc-block">
 				<h2 class="svc-block__title reveal"><?php bc_e( 'svc_why' ); ?></h2>
@@ -79,7 +86,7 @@ get_template_part(
 			</section>
 
 			<div class="svc-main__cta reveal">
-				<a class="btn btn--primary btn--lg" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php bc_e( 'cta_book' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+				<a class="btn btn--primary btn--lg" href="<?php echo esc_url( bc_booking_url( $svc['slug'] ) ); ?>"><?php bc_e( 'cta_book' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 			</div>
 		</article>
 
@@ -90,7 +97,7 @@ get_template_part(
 				</div>
 				<h2><?php bc_e( 'hero_card_title' ); ?></h2>
 				<p><?php bc_e( 'hero_card_text' ); ?></p>
-				<a class="btn btn--primary btn--block" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php bc_e( 'cta_book_short' ); ?></a>
+				<a class="btn btn--primary btn--block" href="<?php echo esc_url( bc_booking_url( $svc['slug'] ) ); ?>"><?php bc_e( 'cta_book_short' ); ?></a>
 				<a class="btn btn--ghost btn--block" href="<?php echo esc_url( bc_tel() ); ?>"><?php echo bc_icon( 'phone' ); // phpcs:ignore ?> <?php echo esc_html( bc_opt( 'phone' ) ); ?></a>
 				<?php if ( bc_whatsapp_url() ) : ?>
 					<a class="btn btn--whatsapp btn--block" href="<?php echo esc_url( bc_whatsapp_url() ); ?>" target="_blank" rel="noopener"><?php echo bc_icon( 'whatsapp' ); // phpcs:ignore ?> WhatsApp</a>

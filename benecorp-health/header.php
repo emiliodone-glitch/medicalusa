@@ -8,9 +8,9 @@
 defined( 'ABSPATH' ) || exit;
 $view = bc_view();
 $nav  = array(
-	array( bc_url( 'home' ), bc_t( 'nav_home' ), 'home' === $view ),
 	array( bc_url( 'services' ) . '#coverage', bc_t( 'nav_coverage' ), false ),
 	array( bc_url( 'services' ) . '#care', bc_t( 'nav_care' ), in_array( $view, array( 'services', 'service' ), true ) ),
+	array( bc_url( 'tools' ), bc_t( 'nav_tools' ), 'tools' === $view ),
 	array( bc_url( 'about' ), bc_t( 'nav_about' ), 'about' === $view ),
 	array( bc_url( 'blog' ), bc_t( 'nav_blog' ), 'blog' === $view || is_singular( 'post' ) ),
 	array( bc_url( 'contact' ), bc_t( 'nav_contact' ), 'contact' === $view ),
@@ -26,9 +26,24 @@ $nav  = array(
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main"><?php bc_e( 'skip' ); ?></a>
 
+<?php
+$notice_end = bc_opt( 'notice_end' );
+if ( bc_opt( 'notice_on' ) && bc_opt( 'notice_' . bc_lang() ) && $notice_end && $notice_end >= wp_date( 'Y-m-d' ) ) :
+	?>
+	<div class="announce" data-announce data-end="<?php echo esc_attr( $notice_end ); ?>" hidden>
+		<div class="container announce__inner">
+			<span class="announce__pulse" aria-hidden="true"></span>
+			<span class="announce__text"><?php echo esc_html( bc_opt( 'notice_' . bc_lang() ) ); ?></span>
+			<span class="announce__count" data-announce-count></span>
+			<a class="announce__cta" href="<?php echo esc_url( bc_booking_url( bc_opt( 'notice_service' ) ) ); ?>"><?php bc_e( 'notice_cta' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+			<button type="button" class="announce__close" data-announce-close aria-label="<?php echo esc_attr( bc_t( 'notice_close' ) ); ?>"><?php echo bc_icon( 'x' ); // phpcs:ignore ?></button>
+		</div>
+	</div>
+<?php endif; ?>
+
 <div class="topbar">
 	<div class="container topbar__inner">
-		<span class="topbar__item"><?php echo bc_icon( 'clock' ); // phpcs:ignore ?> <?php echo esc_html( bc_opt( 'hours_' . bc_lang() ) ); ?></span>
+		<span class="topbar__item"><span class="open-dot" data-open-status hidden></span><?php echo bc_icon( 'clock' ); // phpcs:ignore ?> <?php echo esc_html( bc_opt( 'hours_' . bc_lang() ) ); ?></span>
 		<span class="topbar__right">
 			<a class="topbar__item" href="<?php echo esc_url( bc_tel() ); ?>"><?php echo bc_icon( 'phone' ); // phpcs:ignore ?> <?php echo esc_html( bc_opt( 'phone' ) ); ?></a>
 			<?php if ( bc_opt( 'email' ) ) : ?>
@@ -51,7 +66,7 @@ $nav  = array(
 				<?php endforeach; ?>
 			</ul>
 			<div class="nav__mobile-cta">
-				<a class="btn btn--primary btn--block" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php bc_e( 'cta_book' ); ?></a>
+				<a class="btn btn--primary btn--block" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php echo bc_icon( 'calendar' ); // phpcs:ignore ?> <?php bc_e( 'nav_book' ); ?></a>
 				<a class="btn btn--ghost btn--block" href="<?php echo esc_url( bc_tel() ); ?>"><?php echo bc_icon( 'phone' ); // phpcs:ignore ?> <?php echo esc_html( bc_opt( 'phone' ) ); ?></a>
 			</div>
 		</nav>
@@ -60,7 +75,7 @@ $nav  = array(
 			<a class="lang-switch" href="<?php echo esc_url( bc_switch_url() ); ?>" hreflang="<?php echo 'es' === bc_lang() ? 'en' : 'es'; ?>" title="<?php bc_e( 'lang_switch' ); ?>">
 				<?php echo bc_icon( 'globe' ); // phpcs:ignore ?><span><?php bc_e( 'lang_switch_short' ); ?></span>
 			</a>
-			<a class="btn btn--primary btn--sm site-header__cta" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php bc_e( 'cta_book_short' ); ?></a>
+			<a class="btn btn--primary btn--sm site-header__cta" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php echo bc_icon( 'calendar' ); // phpcs:ignore ?> <?php bc_e( 'nav_book' ); ?></a>
 			<button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" data-nav-toggle>
 				<span class="screen-reader-text"><?php bc_e( 'menu' ); ?></span>
 				<?php echo bc_icon( 'menu', 'nav-toggle__open' ) . bc_icon( 'x', 'nav-toggle__close' ); // phpcs:ignore ?>

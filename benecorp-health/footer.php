@@ -41,6 +41,8 @@ defined( 'ABSPATH' ) || exit;
 			</ul>
 			<h2 class="site-footer__title site-footer__title--spaced"><?php bc_e( 'footer_company' ); ?></h2>
 			<ul class="site-footer__links">
+				<li><a href="<?php echo esc_url( bc_url( 'book' ) ); ?>"><?php bc_e( 'nav_book' ); ?></a></li>
+				<li><a href="<?php echo esc_url( bc_url( 'tools' ) ); ?>"><?php bc_e( 'nav_tools' ); ?></a></li>
 				<li><a href="<?php echo esc_url( bc_url( 'about' ) ); ?>"><?php bc_e( 'nav_about' ); ?></a></li>
 				<li><a href="<?php echo esc_url( bc_url( 'blog' ) ); ?>"><?php bc_e( 'nav_blog' ); ?></a></li>
 				<li><a href="<?php echo esc_url( bc_url( 'privacy' ) ); ?>"><?php bc_e( 'footer_privacy' ); ?></a></li>
@@ -77,6 +79,10 @@ defined( 'ABSPATH' ) || exit;
 	<a class="wa-float" href="<?php echo esc_url( bc_whatsapp_url() ); ?>" target="_blank" rel="noopener" aria-label="WhatsApp">
 		<?php echo bc_icon( 'whatsapp' ); // phpcs:ignore ?>
 	</a>
+<?php endif; ?>
+
+<?php if ( bc_is_preview() ) : ?>
+	<div class="preview-ribbon">Preview for client review · Vista previa para revisión del cliente</div>
 <?php endif; ?>
 
 <?php wp_footer(); ?>

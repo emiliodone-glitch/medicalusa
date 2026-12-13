@@ -13,8 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const BC_REWRITE_VERSION = '3';
-const BC_VIEWS           = array( 'home', 'services', 'service', 'about', 'contact', 'privacy', 'blog' );
+const BC_REWRITE_VERSION = '4';
+const BC_VIEWS           = array( 'home', 'services', 'service', 'about', 'contact', 'privacy', 'blog', 'book', 'tools' );
 
 /* -------------------------------------------------------------------------
  * Routing
@@ -34,7 +34,7 @@ add_action(
 		add_rewrite_rule( '^es/?$', 'index.php?bc_view=home&bc_lang=es', 'top' );
 		add_rewrite_rule( $lang . 'services/([^/]+)/?$', 'index.php?bc_lang=$matches[1]&bc_view=service&bc_service=$matches[2]', 'top' );
 		add_rewrite_rule( $lang . 'blog(?:/page/([0-9]+))?/?$', 'index.php?bc_lang=$matches[1]&bc_view=blog&paged=$matches[2]', 'top' );
-		foreach ( array( 'services', 'about', 'contact', 'privacy' ) as $view ) {
+		foreach ( array( 'services', 'about', 'contact', 'privacy', 'book', 'tools' ) as $view ) {
 			add_rewrite_rule( $lang . $view . '/?$', 'index.php?bc_lang=$matches[1]&bc_view=' . $view, 'top' );
 		}
 
@@ -64,6 +64,16 @@ add_action(
 		$query->set( 'posts_per_page', 1 );
 		$query->set( 'ignore_sticky_posts', true );
 	}
+);
+
+// Theme views never depend on posts existing, so WordPress must not 404 them.
+add_filter(
+	'pre_handle_404',
+	static function ( $handled, $query ) {
+		return $query->get( 'bc_view' ) ? true : $handled;
+	},
+	10,
+	2
 );
 
 // Unknown service slugs return a proper 404.
@@ -171,7 +181,11 @@ add_filter(
 function bc_t( $key ) {
 	static $strings = null;
 	if ( null === $strings ) {
-		$strings = require __DIR__ . '/content-strings.php';
+		$strings  = require __DIR__ . '/content-strings.php';
+		$features = require __DIR__ . '/content-features.php';
+		foreach ( $features as $l => $items ) {
+			$strings[ $l ] = array_merge( $strings[ $l ], $items );
+		}
 	}
 	$lang = bc_lang();
 	return $strings[ $lang ][ $key ] ?? $strings['en'][ $key ] ?? $key;
@@ -301,7 +315,7 @@ function bc_opt( $key ) {
 		'address'       => 'Miami, Florida',
 		'hours_en'      => 'Mon–Fri 9:00 am – 6:00 pm · Sat by appointment',
 		'hours_es'      => 'Lun–Vie 9:00 am – 6:00 pm · Sáb con cita',
-		'booking_url'   => '',
+		'booking_url'   => '', // Optional external booking link; empty = built-in booking.
 		'facebook'      => '',
 		'instagram'     => '',
 		'linkedin'      => '',
@@ -310,6 +324,11 @@ function bc_opt( $key ) {
 		'advisor_role_en' => '',
 		'advisor_role_es' => '',
 		'medicare_disclaimer' => true,
+		'notice_on'      => true,
+		'notice_en'      => 'Open Enrollment for 2027 health coverage ends January 15.',
+		'notice_es'      => 'La Inscripción Abierta para la cobertura de salud 2027 termina el 15 de enero.',
+		'notice_end'     => '2027-01-15',
+		'notice_service' => 'health-insurance',
 	);
 	$value = get_theme_mod( 'bc_' . $key, $defaults[ $key ] ?? '' );
 	return is_string( $value ) ? trim( $value ) : $value;
@@ -318,9 +337,25 @@ function bc_opt( $key ) {
 /**
  * Where the main "book a consultation" buttons go.
  */
-function bc_booking_url() {
+function bc_booking_url( $service = '' ) {
 	$url = bc_opt( 'booking_url' );
-	return $url ? $url : bc_url( 'contact' ) . '#form';
+	if ( $url ) {
+		return $url;
+	}
+	$url = bc_url( 'book' );
+	if ( ! $service ) {
+		return $url;
+	}
+	// Static previews cannot read query strings, so they use the hash instead.
+	return bc_is_preview() ? $url . '#service=' . $service : add_query_arg( 'service', $service, $url );
+}
+
+/**
+ * True when the site is being exported as a static preview for client review
+ * (define BC_PREVIEW in wp-config.php). Forms then run in demo mode.
+ */
+function bc_is_preview() {
+	return defined( 'BC_PREVIEW' ) && BC_PREVIEW;
 }
 
 /**

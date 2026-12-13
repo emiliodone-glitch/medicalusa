@@ -75,12 +75,11 @@ function bc_tower( $class = 'tower' ) {
 }
 
 /**
- * Full logo lockup (tower + wordmark + tagline) using the site fonts.
+ * The original Benecorp logo.
  *
- * @param string $variant "color" or "white".
+ * @param string $variant "color" or "white" (for dark backgrounds).
  */
 function bc_logo( $variant = 'color' ) {
-	return '<span class="logo logo--' . esc_attr( $variant ) . '">' . bc_tower( 'logo__tower' )
-		. '<span class="logo__text"><span class="logo__word"><b>bene</b>corp</span>'
-		. '<span class="logo__tag">' . esc_html( bc_t( 'tagline' ) ) . '</span></span></span>';
+	$file = 'white' === $variant ? 'logo-white.png' : 'logo.png';
+	return '<img class="logo logo--' . esc_attr( $variant ) . '" src="' . esc_url( bc_asset( 'brand/' . $file ) ) . '" width="800" height="320" alt="Benecorp Inc. · An Insurance Brokerage Firm">';
 }

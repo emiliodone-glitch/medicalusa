@@ -96,6 +96,47 @@ list( $adv_name, $adv_role ) = bc_advisor();
 	</div>
 </section>
 
+<section class="section online">
+	<div class="container">
+		<div class="section-head section-head--center">
+			<p class="kicker reveal"><?php bc_e( 'online_kicker' ); ?></p>
+			<h2 class="section-title reveal"><?php bc_e( 'online_title' ); ?></h2>
+			<p class="section-lead section-lead--center reveal"><?php bc_e( 'online_text' ); ?></p>
+		</div>
+		<div class="online__grid">
+			<a class="online__card online__card--main reveal" href="<?php echo esc_url( bc_booking_url() ); ?>">
+				<span class="online__icon"><?php echo bc_icon( 'calendar' ); // phpcs:ignore ?></span>
+				<h3><?php bc_e( 'online_book_t' ); ?></h3>
+				<p><?php bc_e( 'online_book_d' ); ?></p>
+				<span class="online__mini" aria-hidden="true">
+					<?php foreach ( array( '9:00', '9:30', '10:30', '11:00', '2:00', '3:30' ) as $i => $t ) : ?>
+						<span class="<?php echo 2 === $i ? 'is-on' : ''; ?>"><?php echo esc_html( $t ); ?></span>
+					<?php endforeach; ?>
+				</span>
+				<span class="svc-card__more"><?php bc_e( 'nav_book' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></span>
+			</a>
+			<a class="online__card reveal" href="<?php echo esc_url( bc_url( 'tools' ) ); ?>#subsidy">
+				<span class="online__icon online__icon--teal"><?php echo bc_icon( 'scale' ); // phpcs:ignore ?></span>
+				<h3><?php bc_e( 'tool_subsidy_title' ); ?></h3>
+				<p><?php bc_e( 'online_subsidy_d' ); ?></p>
+				<span class="svc-card__more"><?php bc_e( 'online_try' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></span>
+			</a>
+			<a class="online__card reveal" href="<?php echo esc_url( bc_url( 'tools' ) ); ?>#medicare">
+				<span class="online__icon online__icon--teal"><?php echo bc_icon( 'medicare' ); // phpcs:ignore ?></span>
+				<h3><?php bc_e( 'tool_medicare_title' ); ?></h3>
+				<p><?php bc_e( 'online_medicare_d' ); ?></p>
+				<span class="svc-card__more"><?php bc_e( 'online_try' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></span>
+			</a>
+			<a class="online__card reveal" href="<?php echo esc_url( bc_whatsapp_url() ? bc_whatsapp_url() : bc_tel() ); ?>" target="_blank" rel="noopener">
+				<span class="online__icon online__icon--wa"><?php echo bc_icon( 'whatsapp' ); // phpcs:ignore ?></span>
+				<h3><?php bc_e( 'online_chat_t' ); ?></h3>
+				<p><?php bc_e( 'online_chat_d' ); ?></p>
+				<span class="svc-card__more"><?php bc_e( 'online_chat_cta' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></span>
+			</a>
+		</div>
+	</div>
+</section>
+
 <section class="section section--tint finder" id="finder">
 	<div class="container finder__inner">
 		<div class="finder__copy">
@@ -112,6 +153,7 @@ list( $adv_name, $adv_role ) = bc_advisor();
 						data-name="<?php echo esc_attr( $svc['name'] ); ?>"
 						data-short="<?php echo esc_attr( $svc['short'] ); ?>"
 						data-url="<?php echo esc_url( $svc['url'] ); ?>"
+						data-book="<?php echo esc_url( bc_booking_url( $slug ) ); ?>"
 						data-icon="<?php echo esc_attr( $svc['icon'] ); ?>">
 						<span class="finder__radio" aria-hidden="true"></span><?php echo esc_html( $label ); ?>
 					</button>
@@ -123,7 +165,7 @@ list( $adv_name, $adv_role ) = bc_advisor();
 				<p data-finder-short></p>
 				<div class="finder__result-actions">
 					<a class="btn btn--primary btn--sm" data-finder-url href="#"><?php bc_e( 'cta_learn' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></a>
-					<a class="btn btn--ghost btn--sm" href="<?php echo esc_url( bc_booking_url() ); ?>"><?php bc_e( 'cta_book_short' ); ?></a>
+					<a class="btn btn--ghost btn--sm" data-finder-book href="<?php echo esc_url( bc_booking_url() ); ?>"><?php bc_e( 'cta_book_short' ); ?></a>
 				</div>
 			</div>
 		</div>

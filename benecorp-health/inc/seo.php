@@ -31,6 +31,10 @@ function bc_view_meta() {
 			return array( bc_t( 'contact_title' ) . ' | Benecorp', bc_t( 'contact_lead' ) );
 		case 'privacy':
 			return array( bc_t( 'privacy_title' ) . ' | Benecorp', bc_t( 'footer_about' ) );
+		case 'book':
+			return array( bc_t( 'book_title' ) . ' | Benecorp', bc_t( 'book_lead' ) );
+		case 'tools':
+			return array( bc_t( 'tools_title' ) . ' | Benecorp', bc_t( 'tools_lead' ) );
 		case 'blog':
 			return array( bc_t( 'blog_title' ) . ' | Benecorp', bc_t( 'blog_lead' ) );
 	}
@@ -75,7 +79,7 @@ add_action(
 				'@type'       => array( 'InsuranceAgency', 'MedicalBusiness' ),
 				'name'        => 'Benecorp',
 				'url'         => home_url( '/' ),
-				'logo'        => bc_asset( 'brand/logo-horizontal-en.svg' ),
+				'logo'        => bc_asset( 'brand/logo.png' ),
 				'image'       => bc_asset( 'img/og-image.jpg' ),
 				'description' => bc_t( 'footer_about' ),
 				'telephone'   => bc_opt( 'phone' ),

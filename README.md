@@ -1,6 +1,15 @@
 # Benecorp: sitio web de salud y seguros
 
-Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el hosting actual (Managed WordPress) y es bilingüe: inglés en la raíz del sitio y español en `/es/`.
+Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el hosting actual (Managed WordPress) y es bilingüe: **el inglés es el idioma principal** (raíz del sitio) y el español está en `/es/`. Usa el logo original de Benecorp.
+
+## Vista previa para el cliente
+
+`dist/benecorp-preview.zip` es una copia estática del sitio para que el cliente lo revise **antes** de instalarlo en WordPress:
+
+- Se descomprime y se abre `index.html` con doble clic. No necesita internet ni servidor.
+- Tiene todas las páginas en inglés y español.
+- La agenda de citas y los formularios funcionan en modo demostración: se pueden probar, pero no se envía nada.
+- Una etiqueta naranja indica que es una vista previa.
 
 ![Vista previa](benecorp-health/screenshot.jpg)
 
@@ -13,12 +22,21 @@ Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el h
 | Detalle de servicio (8) | `/services/medicare/`… | `/es/services/medicare/`… |
 | Nosotros | `/about/` | `/es/about/` |
 | Contacto y formulario | `/contact/` | `/es/contact/` |
+| **Agenda de citas** | `/book/` | `/es/book/` |
+| **Herramientas** | `/tools/` | `/es/tools/` |
 | Blog | `/blog/` | `/es/blog/` |
 | Privacidad | `/privacy/` | `/es/privacy/` |
 
 **Servicios.** Hay 5 de seguros (salud individual y familiar ACA, Medicare, beneficios para empleados, dental y visión, vida) y 3 de salud directa (atención primaria, telemedicina, pruebas preventivas).
 
-**Funciones interactivas:**
+**Funciones que van más allá de informar:**
+- **Agenda de citas en línea, en tiempo real.** El visitante elige el servicio, la modalidad (oficina, teléfono o video), el día y una hora libre, y recibe un código de confirmación con botones para agregar la cita a Google Calendar o a Apple/Outlook. No se puede reservar dos veces la misma hora. Cada cita llega por correo y queda en **WordPress → Appointments**, con estado (pendiente, confirmada, completada, cancelada) y la opción de avisar al cliente por correo.
+- **Estimador de ahorros del Mercado (ACA):** calcula el porcentaje del nivel federal de pobreza según el hogar y el ingreso, y explica a qué ayudas podría calificar.
+- **Calculadora de Medicare:** con la fecha de nacimiento muestra la ventana de inscripción de 7 meses y cuántos días faltan.
+- **Barra de inscripción abierta** con cuenta regresiva. Se configura en Personalizar y se oculta sola al vencer.
+- **Indicador "Abierto / Cerrado"** según el horario de la oficina.
+
+**Otras funciones interactivas:**
 - Palabra animada en la portada.
 - Cinta de coberturas en movimiento.
 - Filtro de servicios.
@@ -41,7 +59,7 @@ Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el h
 
 **Legal:** el pie de página incluye el aviso de emergencias (911) y el aviso de Medicare que exige CMS. Este último se puede desactivar.
 
-**Identidad:** logo renovado en `benecorp-health/assets/brand/`, en SVG y PNG.
+**Identidad:** usa el logo original (`benecorp-health/assets/brand/logo.png` y `logo-white.png`). La propuesta de logo renovado quedó guardada en `brand-proposal/` por si se quiere usar más adelante.
 
 ## Instalación en el hosting (Managed WordPress)
 
@@ -57,7 +75,10 @@ Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el h
    - enlace de citas (Calendly, Cal.com o similar; si queda vacío, los botones llevan al formulario)
    - redes sociales
    - nombre y cargo del asesor
-7. Opcional: en **Ajustes → Generales**, revisa el título del sitio. En **Personalizar → Identidad del sitio**, sube `assets/brand/png/icon-app.png` como ícono.
+7. En **Ajustes → Generales**, pon la zona horaria **America/New_York** (la agenda usa esa hora).
+8. En **Apariencia → Personalizar → Benecorp: appointments**, ajusta los días y horarios de atención, la duración de cada cita, el aviso mínimo y los días cerrados.
+9. En **Apariencia → Personalizar → Benecorp: announcement bar**, revisa el mensaje y la fecha de fin de la barra de inscripción.
+10. Opcional: en **Personalizar → Identidad del sitio**, sube `assets/brand/icon.png` como ícono del sitio.
 
 > Para que el formulario envíe correos de forma fiable, se recomienda un plugin SMTP (por ejemplo, WP Mail SMTP) conectado al correo de la empresa.
 
@@ -65,6 +86,7 @@ Tema de WordPress a medida para **benecorpinsurance.com**. Está hecho para el h
 
 - Textos generales (portada, nosotros, contacto, preguntas frecuentes, pie de página): `benecorp-health/inc/content-strings.php`
 - Servicios (nombre, introducción, beneficios, qué incluye, preguntas frecuentes): `benecorp-health/inc/content-services.php`
+- Agenda, herramientas y barra de anuncios: `benecorp-health/inc/content-features.php`
 - Fotos: `benecorp-health/assets/img/`
 - Colores y diseño: `benecorp-health/assets/css/main.css` (variables al inicio)
 
@@ -77,4 +99,7 @@ Cada texto tiene su versión `en` y `es`. Después de editar, ejecuta `scripts/b
 - [ ] Nombre y cargo del asesor (en la web aparece "Founder & Lead Advisor" hasta que se complete).
 - [ ] Lista final de servicios de salud directos y cómo se prestan.
 - [ ] Estados donde tienen licencia, para mencionarlos.
+- [ ] Horario real de atención y duración de las citas.
+- [ ] Fecha de cierre de la Inscripción Abierta: está puesta al 15 de enero de 2027 (HealthCare.gov), pero una apelación judicial podría cambiarla.
+- [ ] Cifras del nivel federal de pobreza en el estimador: usa las guías de 2025 (cobertura 2026). Hay que actualizarlas cada año en `assets/js/main.js`.
 - [ ] Revisión de la política de privacidad y de los avisos por un asesor de cumplimiento (HIPAA, CMS para Medicare).
