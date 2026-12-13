@@ -252,7 +252,7 @@ add_action(
 				foreach ( BC_APPT_STATUSES as $s ) {
 					printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $s ), selected( $m( 'status' ), $s, false ), esc_html( ucfirst( $s ) ) );
 				}
-				echo '</select> <label style="margin-left:12px"><input type="checkbox" name="bc_notify" value="1"> Email the client about this status</label></td></tr>';
+				echo '</select> <label style="margin-left:12px"><input type="checkbox" name="bc_notify" value="1"> Email (and text, if SMS is set up) the client about this status</label></td></tr>';
 				echo '</tbody></table>';
 			},
 			'bc_appointment',
@@ -274,6 +274,7 @@ add_action(
 			if ( ! empty( $_POST['bc_notify'] ) ) {
 				bc_booking_email_client( $id, $status );
 			}
+			do_action( 'bc_appointment_status', $id, $status, ! empty( $_POST['bc_notify'] ) );
 		}
 	}
 );
@@ -386,6 +387,7 @@ function bc_booking_create( WP_REST_Request $r ) {
 
 	bc_booking_email_office( $id );
 	bc_booking_email_client( $id, 'pending' );
+	do_action( 'bc_appointment_created', $id );
 
 	$cfg   = bc_booking_config();
 	$start = DateTimeImmutable::createFromFormat( 'Y-m-d H:i', $date . ' ' . $time, wp_timezone() );

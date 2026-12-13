@@ -25,6 +25,29 @@ El repositorio trae un `Dockerfile` que monta WordPress con el tema ya activado 
 
 Las citas se ven en `/wp-admin` → Appointments. Railway no envía correos sin un servicio SMTP, así que en la prueba los avisos por correo no llegan.
 
+## Datos simulados (reemplazar con los reales)
+
+El sitio trae contenido de ejemplo para que se vea completo. Todo se cambia en **Apariencia → Personalizar → "Benecorp: trust & reviews"**, sin tocar código:
+
+| Qué | Dónde se ve | Formato (una línea por elemento) |
+|---|---|---|
+| Cifras (años, clientes…) | Portada, bajo la franja azul | `valor|sufijo|texto EN|texto ES` |
+| Aseguradoras | Portada, bajo las cifras | `Nombre|URL del logo` (subir el logo en Medios). Solo las que realmente representan |
+| Reseñas | Portada y páginas de zona | `Nombre|Ciudad|Estrellas|Texto`. Solo reseñas reales, con permiso |
+| Calificación y nº de reseñas de Google | Junto a las reseñas | `4.9` / `180` |
+| Enlace de reseñas de Google | Botón "Déjenos una reseña" | URL |
+| NPN y estados con licencia | Pie de página | `12345678` / `FL, GA` |
+| Video del asesor | Botón "Vea la presentación" | Enlace de YouTube o Vimeo |
+
+También quedan de ejemplo: el correo `info@benecorpinsurance.com`, los 3 artículos del blog y los textos de las páginas de zona (`inc/content-areas.php`).
+
+## Funciones nuevas
+
+- **Cotizador rápido** (`/quote/`, `/es/quote/`): 3 pasos, guarda cada solicitud en **Quotes** en el panel y avisa por correo.
+- **Páginas por zona** (`/areas/` y `/areas/hialeah/`, etc.): Miami, Hialeah, Doral, Kendall, Homestead y Miami Gardens.
+- **SMS con Twilio** (opcional, **Personalizar → "Benecorp: text messages"**): confirmación al reservar, aviso al confirmar o cancelar, recordatorio 24 h antes y alerta a la oficina por cada cita o cotización. Apagado mientras no se pongan las credenciales.
+- **Calendario del asesor**: en **Appointments** aparece un enlace privado para suscribirse desde Google Calendar, Outlook o iPhone; las citas aparecen solas.
+
 ## Qué incluye
 
 | Página | Inglés | Español |

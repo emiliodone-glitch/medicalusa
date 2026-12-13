@@ -570,3 +570,234 @@
 		calc();
 	});
 })();
+
+/* =========================================================================
+ * Trust sections, video and quick quote
+ * ====================================================================== */
+(function () {
+	'use strict';
+	var BC = window.BC || {};
+	var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	/* Animated counters ---------------------------------------------------- */
+	var counters = document.querySelectorAll('[data-count]');
+	var run = function (el) {
+		var end = parseInt(el.getAttribute('data-count'), 10) || 0;
+		if (reduce || end < 2) { el.textContent = end.toLocaleString('en-US'); return; }
+		var t0 = null;
+		var step = function (t) {
+			if (!t0) t0 = t;
+			var p = Math.min(1, (t - t0) / 1400);
+			el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString('en-US');
+			if (p < 1) requestAnimationFrame(step);
+		};
+		requestAnimationFrame(step);
+	};
+	if (counters.length && 'IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (entries) {
+			entries.forEach(function (e) {
+				if (e.isIntersecting) { run(e.target); io.unobserve(e.target); }
+			});
+		}, { threshold: 0.6 });
+		counters.forEach(function (el) { io.observe(el); });
+	}
+
+	/* Reviews carousel ----------------------------------------------------- */
+	document.querySelectorAll('[data-reviews]').forEach(function (box) {
+		var track = box.querySelector('[data-reviews-track]');
+		if (!track) return;
+		var by = function (dir) {
+			var card = track.querySelector('.review');
+			var w = card ? card.getBoundingClientRect().width + 20 : track.clientWidth;
+			var max = track.scrollWidth - track.clientWidth - 4;
+			if (dir > 0 && track.scrollLeft >= max) track.scrollTo({ left: 0, behavior: 'smooth' });
+			else track.scrollBy({ left: dir * w, behavior: 'smooth' });
+		};
+		box.querySelector('[data-reviews-prev]').addEventListener('click', function () { by(-1); });
+		box.querySelector('[data-reviews-next]').addEventListener('click', function () { by(1); });
+		if (!reduce) {
+			var timer = setInterval(function () { by(1); }, 6000);
+			['pointerenter', 'focusin', 'touchstart'].forEach(function (ev) {
+				box.addEventListener(ev, function () { clearInterval(timer); }, { passive: true });
+			});
+		}
+	});
+
+	/* Video modal ---------------------------------------------------------- */
+	var modal = document.querySelector('[data-video-modal]');
+	if (modal) {
+		var frame = modal.querySelector('[data-video-frame]');
+		var close = function () { modal.hidden = true; frame.innerHTML = ''; document.body.style.overflow = ''; };
+		document.addEventListener('click', function (e) {
+			var btn = e.target.closest('[data-video]');
+			if (btn) {
+				var src = btn.getAttribute('data-video');
+				frame.innerHTML = '';
+				if (src) {
+					var f = document.createElement('iframe');
+					f.src = src;
+					f.allow = 'autoplay; encrypted-media; picture-in-picture';
+					f.allowFullscreen = true;
+					f.title = btn.textContent.trim();
+					frame.appendChild(f);
+				} else {
+					var p = document.createElement('p');
+					p.className = 'video-modal__soon';
+					p.textContent = btn.getAttribute('data-video-soon');
+					frame.appendChild(p);
+				}
+				modal.hidden = false;
+				document.body.style.overflow = 'hidden';
+				modal.querySelector('[data-video-close]').focus();
+				return;
+			}
+			if (e.target === modal || e.target.closest('[data-video-close]')) close();
+		});
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+	}
+
+	/* Quick quote ---------------------------------------------------------- */
+	var form = document.querySelector('[data-quote]');
+	if (!form) return;
+	var started = Date.now();
+	var step = 1;
+	var next = form.querySelector('[data-q-next]');
+	var back = form.querySelector('[data-q-back]');
+	var submit = form.querySelector('[data-q-submit]');
+	var errBox = form.querySelector('[data-q-error]');
+	var val = function (n) {
+		var el = form.querySelector('[name="' + n + '"]:checked') || form.querySelector('[name="' + n + '"]:not([type="radio"])');
+		return el ? String(el.value).trim() : '';
+	};
+	var type = function () { return val('type'); };
+
+	var applyType = function () {
+		var t = type();
+		form.querySelectorAll('[data-for]').forEach(function (f) {
+			f.hidden = f.getAttribute('data-for').split(' ').indexOf(t) === -1;
+		});
+	};
+	var mark = function (name, bad) {
+		var el = form.querySelector('[name="' + name + '"]');
+		var field = el && el.closest('.field');
+		if (field) field.classList.toggle('is-invalid', bad);
+		return bad;
+	};
+	var valid = function (s, show) {
+		if (s === 1) return !!type();
+		if (s === 2) {
+			var bad = !/^\d{5}$/.test(val('zip'));
+			if (show) mark('zip', bad);
+			return !bad;
+		}
+		var b1 = !val('name');
+		var b2 = val('phone').replace(/\D/g, '').length < 10;
+		var em = val('email');
+		var b3 = !!em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);
+		var b4 = !form.querySelector('[name="consent"]').checked;
+		if (show) { mark('name', b1); mark('phone', b2); mark('email', b3); form.querySelector('.checkbox').classList.toggle('is-invalid', b4); }
+		return !(b1 || b2 || b3 || b4);
+	};
+	var go = function (s) {
+		step = s;
+		form.querySelectorAll('[data-q-step]').forEach(function (f) { f.classList.toggle('is-active', +f.getAttribute('data-q-step') === s); });
+		form.querySelectorAll('[data-q-stepper]').forEach(function (li) {
+			var n = +li.getAttribute('data-q-stepper');
+			li.classList.toggle('is-active', n === s);
+			li.classList.toggle('is-done', n < s);
+		});
+		back.hidden = s === 1;
+		next.hidden = s === 3;
+		submit.hidden = s !== 3;
+		next.disabled = s === 1 && !type();
+		errBox.hidden = true;
+		if (s === 2) applyType();
+		var top = form.getBoundingClientRect().top + window.scrollY - 120;
+		if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+	};
+
+	form.addEventListener('change', function (e) {
+		if (e.target.name === 'type') {
+			next.disabled = false;
+			applyType();
+			if (step === 1) setTimeout(function () { go(2); }, 220);
+		}
+	});
+	var income = form.querySelector('[name="income"]');
+	income.addEventListener('input', function () {
+		var v = parseInt(income.value.replace(/\D/g, ''), 10) || 0;
+		income.value = v ? v.toLocaleString('en-US') : '';
+	});
+	form.querySelector('[name="zip"]').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); });
+
+	next.addEventListener('click', function () {
+		if (!valid(step, true)) { errBox.textContent = form.getAttribute('data-err'); errBox.hidden = false; return; }
+		go(step + 1);
+	});
+	back.addEventListener('click', function () { go(step - 1); });
+
+	var insight = function () {
+		var t = type();
+		var key = t;
+		if (t === 'individual') {
+			var n = Math.max(1, parseInt(val('household'), 10) || 1);
+			var inc = parseInt(val('income').replace(/\D/g, ''), 10) || 0;
+			if (!inc) key = '';
+			else {
+				var pct = Math.round((inc / (15650 + 5500 * (n - 1))) * 100); // 2025 HHS guidelines.
+				key = 'band-' + (pct < 100 ? 'gap' : pct <= 150 ? 'csr1' : pct <= 250 ? 'csr2' : pct <= 400 ? 'ptc' : 'high');
+			}
+		} else if (t === 'medicare') {
+			var age = parseInt(val('age'), 10) || 0;
+			key = age >= 64 && age <= 65 ? 'medicare-65' : 'medicare';
+		}
+		var box = form.querySelector('[data-q-insight]');
+		var any = false;
+		box.querySelectorAll('[data-insight]').forEach(function (d) {
+			d.hidden = d.getAttribute('data-insight') !== key;
+			any = any || !d.hidden;
+		});
+		box.hidden = !any;
+	};
+
+	var done = function (ref, preview) {
+		form.querySelectorAll('[data-q-step], .stepper, [data-q-nav], [data-q-error]').forEach(function (el) { el.hidden = true; });
+		form.querySelector('[data-q-ref]').textContent = ref;
+		form.querySelector('[data-q-preview]').hidden = !preview;
+		insight();
+		form.querySelector('[data-q-done]').hidden = false;
+		form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	};
+
+	form.addEventListener('submit', function (e) {
+		e.preventDefault();
+		if (!valid(3, true)) { errBox.textContent = form.getAttribute('data-err'); errBox.hidden = false; return; }
+		var payload = {
+			type: type(), zip: val('zip'), age: val('age'), household: val('household'), income: val('income'),
+			employees: val('employees'), amount: val('amount'), current: val('current'), name: val('name'),
+			phone: val('phone'), email: val('email'), best_time: val('best_time'), lang: val('lang'),
+			consent: 1, website: val('website'), started: started
+		};
+		if (BC.preview || !window.fetch) {
+			done('Q' + Math.random().toString(36).slice(2, 7).toUpperCase(), true);
+			return;
+		}
+		var label = submit.innerHTML;
+		submit.disabled = true;
+		submit.textContent = form.getAttribute('data-sending');
+		fetch(BC.api + 'quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+			.then(function (r) { return r.json(); })
+			.then(function (res) {
+				if (res && res.ok) { done(res.ref, false); return; }
+				throw new Error('fail');
+			})
+			.catch(function () {
+				errBox.textContent = form.getAttribute('data-err-server');
+				errBox.hidden = false;
+				submit.disabled = false;
+				submit.innerHTML = label;
+			});
+	});
+
+	if (type()) { applyType(); go(2); } else go(1);
+})();

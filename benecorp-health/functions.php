@@ -15,6 +15,7 @@ require __DIR__ . '/inc/seo.php';
 require __DIR__ . '/inc/customizer.php';
 require __DIR__ . '/inc/forms.php';
 require __DIR__ . '/inc/booking.php';
+require __DIR__ . '/inc/extras.php';
 
 add_action(
 	'after_setup_theme',

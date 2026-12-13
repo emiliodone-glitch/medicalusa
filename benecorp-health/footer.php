@@ -42,7 +42,9 @@ defined( 'ABSPATH' ) || exit;
 			<h2 class="site-footer__title site-footer__title--spaced"><?php bc_e( 'footer_company' ); ?></h2>
 			<ul class="site-footer__links">
 				<li><a href="<?php echo esc_url( bc_url( 'book' ) ); ?>"><?php bc_e( 'nav_book' ); ?></a></li>
+				<li><a href="<?php echo esc_url( bc_url( 'quote' ) ); ?>"><?php bc_e( 'nav_quote' ); ?></a></li>
 				<li><a href="<?php echo esc_url( bc_url( 'tools' ) ); ?>"><?php bc_e( 'nav_tools' ); ?></a></li>
+				<li><a href="<?php echo esc_url( bc_area_url() ); ?>"><?php bc_e( 'nav_areas' ); ?></a></li>
 				<li><a href="<?php echo esc_url( bc_url( 'about' ) ); ?>"><?php bc_e( 'nav_about' ); ?></a></li>
 				<li><a href="<?php echo esc_url( bc_url( 'blog' ) ); ?>"><?php bc_e( 'nav_blog' ); ?></a></li>
 				<li><a href="<?php echo esc_url( bc_url( 'privacy' ) ); ?>"><?php bc_e( 'footer_privacy' ); ?></a></li>
@@ -71,6 +73,9 @@ defined( 'ABSPATH' ) || exit;
 		<?php if ( bc_opt( 'medicare_disclaimer' ) ) : ?>
 			<p class="site-footer__disclaimer"><?php bc_e( 'footer_disclaimer' ); ?></p>
 		<?php endif; ?>
+		<?php if ( bc_x( 'npn' ) || bc_x( 'states' ) ) : ?>
+			<p class="site-footer__license"><?php echo bc_icon( 'badge' ); // phpcs:ignore ?> <?php bc_e( 'license_line' ); ?><?php echo bc_x( 'states' ) ? ' · ' . esc_html( bc_t( 'license_states' ) . ' ' . bc_x( 'states' ) ) : ''; ?><?php echo bc_x( 'npn' ) ? ' · ' . esc_html( bc_t( 'license_npn' ) . ' ' . bc_x( 'npn' ) ) : ''; ?></p>
+		<?php endif; ?>
 		<p class="site-footer__copy">© <?php echo esc_html( gmdate( 'Y' ) ); ?> Benecorp Inc. <?php bc_e( 'footer_rights' ); ?></p>
 	</div>
 </footer>
@@ -80,6 +85,13 @@ defined( 'ABSPATH' ) || exit;
 		<?php echo bc_icon( 'whatsapp' ); // phpcs:ignore ?>
 	</a>
 <?php endif; ?>
+
+<div class="video-modal" data-video-modal hidden>
+	<div class="video-modal__box" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( bc_t( 'video_play' ) ); ?>">
+		<button type="button" class="video-modal__close" data-video-close aria-label="<?php echo esc_attr( bc_t( 'video_close' ) ); ?>"><?php echo bc_icon( 'x' ); // phpcs:ignore ?></button>
+		<div class="video-modal__frame" data-video-frame></div>
+	</div>
+</div>
 
 <?php if ( bc_is_preview() ) : ?>
 	<div class="preview-ribbon">Preview for client review · Vista previa para revisión del cliente</div>

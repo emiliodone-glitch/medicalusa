@@ -116,7 +116,7 @@ add_filter(
  */
 function bc_view() {
 	$view = get_query_var( 'bc_view' );
-	if ( $view && in_array( $view, BC_VIEWS, true ) ) {
+	if ( $view && in_array( $view, apply_filters( 'bc_views', BC_VIEWS ), true ) ) {
 		return $view;
 	}
 	if ( is_front_page() && ! is_paged() ) {
@@ -182,9 +182,10 @@ function bc_t( $key ) {
 	static $strings = null;
 	if ( null === $strings ) {
 		$strings  = require __DIR__ . '/content-strings.php';
-		$features = require __DIR__ . '/content-features.php';
-		foreach ( $features as $l => $items ) {
-			$strings[ $l ] = array_merge( $strings[ $l ], $items );
+		foreach ( array( 'content-features.php', 'content-extras.php' ) as $extra ) {
+			foreach ( require __DIR__ . '/' . $extra as $l => $items ) {
+				$strings[ $l ] = array_merge( $strings[ $l ], $items );
+			}
 		}
 	}
 	$lang = bc_lang();
@@ -275,6 +276,9 @@ function bc_url( $view = 'home', $slug = '', $lang = null ) {
 			break;
 		case 'service':
 			$path .= 'services/' . $slug . '/';
+			break;
+		case 'area':
+			$path .= 'areas/' . $slug . '/';
 			break;
 		default:
 			$path .= $view . '/';

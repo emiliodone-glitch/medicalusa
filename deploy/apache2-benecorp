@@ -36,6 +36,7 @@ $WP option update blog_public 0 >/dev/null
 $WP theme activate benecorp-health >/dev/null 2>&1
 $WP rewrite structure '/%postname%/' >/dev/null
 $WP rewrite flush >/dev/null
+$WP eval-file /usr/local/share/benecorp-seed.php >/dev/null 2>&1 || true
 chown -R www-data:www-data wp-content
 
 echo ">>> Benecorp listo en $URL  (admin: $URL/wp-admin)"

@@ -23,6 +23,7 @@ RUN a2enmod headers && echo 'Header always set X-Robots-Tag "noindex, nofollow"'
 ENV WORDPRESS_DB_NAME=wordpress
 
 COPY deploy/apache2-benecorp /usr/local/bin/apache2-benecorp
+COPY deploy/seed.php /usr/local/share/benecorp-seed.php
 RUN chmod +x /usr/local/bin/apache2-benecorp
 
 CMD ["apache2-benecorp"]

@@ -34,6 +34,7 @@ list( $adv_name, $adv_role ) = bc_advisor();
 					<a class="btn btn--outline-light btn--lg" href="<?php echo esc_url( bc_tel() ); ?>"><?php echo bc_icon( 'phone' ); // phpcs:ignore ?> <?php bc_e( 'cta_call' ); ?></a>
 				<?php endif; ?>
 			</div>
+			<a class="hero__quote reveal" href="<?php echo esc_url( bc_url( 'quote' ) ); ?>"><?php bc_e( 'quote_hero_link' ); ?> <?php echo bc_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 			<ul class="hero__badges reveal">
 				<li><?php echo bc_icon( 'check' ); // phpcs:ignore ?> <?php bc_e( 'hero_badge_1' ); ?></li>
 				<li><?php echo bc_icon( 'check' ); // phpcs:ignore ?> <?php bc_e( 'hero_badge_2' ); ?></li>
@@ -70,6 +71,8 @@ list( $adv_name, $adv_role ) = bc_advisor();
 		<?php endfor; ?>
 	</div>
 </div>
+
+<?php get_template_part( 'template-parts/trust' ); ?>
 
 <section class="section" id="services">
 	<div class="container">
@@ -236,11 +239,16 @@ list( $adv_name, $adv_role ) = bc_advisor();
 		<div class="advisor__media reveal">
 			<div class="advisor__photo">
 				<img src="<?php echo esc_url( bc_asset( 'img/advisor-profile.jpg' ) ); ?>" width="900" height="1351" alt="<?php echo esc_attr( $adv_name ); ?>" loading="lazy">
+				<button type="button" class="video-btn" data-video="<?php echo esc_url( bc_video_embed() ); ?>" data-video-soon="<?php echo esc_attr( bc_t( 'video_soon' ) ); ?>">
+					<span class="video-btn__icon"><?php echo bc_icon( 'play' ); // phpcs:ignore ?></span><?php bc_e( 'video_play' ); ?>
+				</button>
 			</div>
 			<span class="advisor__ring" aria-hidden="true"></span>
 		</div>
 	</div>
 </section>
+
+<?php get_template_part( 'template-parts/reviews' ); ?>
 
 <section class="section section--tint">
 	<div class="container faq-wrap">

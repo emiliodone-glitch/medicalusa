@@ -37,6 +37,13 @@ function bc_view_meta() {
 			return array( bc_t( 'tools_title' ) . ' | Benecorp', bc_t( 'tools_lead' ) );
 		case 'blog':
 			return array( bc_t( 'blog_title' ) . ' | Benecorp', bc_t( 'blog_lead' ) );
+		case 'quote':
+			return array( bc_t( 'quote_title' ) . ' | Benecorp', bc_t( 'quote_lead' ) );
+		case 'areas':
+			return array( bc_t( 'areas_title' ) . ' | Benecorp', bc_t( 'areas_lead' ) );
+		case 'area':
+			$area = bc_areas()[ get_query_var( 'bc_service' ) ] ?? null;
+			return $area ? array( sprintf( bc_t( 'area_title' ), $area['name'] ) . ' | Benecorp', $area['intro'] ) : null;
 	}
 	return null;
 }
